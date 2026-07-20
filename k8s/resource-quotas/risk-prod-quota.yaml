@@ -1,0 +1,19 @@
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: risk-prod-quota
+  namespace: finserv-risk-prod
+  labels:
+    finserv.io/domain: risk
+    finserv.io/environment: prod
+spec:
+  hard:
+    requests.cpu: "100"
+    requests.memory: 400Gi
+    limits.cpu: "200"
+    limits.memory: 800Gi
+    pods: "100"
+    services: "30"
+    persistentvolumeclaims: "15"
+    secrets: "30"
+    configmaps: "30"

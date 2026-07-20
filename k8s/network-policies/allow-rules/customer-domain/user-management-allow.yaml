@@ -1,0 +1,57 @@
+# User Management Service — Allowed Network Paths
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: user-management-allow
+  namespace: finserv-customer-prod
+  labels:
+    app: user-management
+    security.finserv.io/policy-type: allow-rule
+    finserv.io/compliance: pci-dss-req1
+spec:
+  podSelector:
+    matchLabels:
+      app: user-management
+  policyTypes:
+  - Ingress
+  - Egress
+  ingress:
+  # Allow from API Gateway
+  - from:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: finserv-platform-prod
+      podSelector:
+        matchLabels:
+          app: api-gateway
+    ports:
+    - protocol: TCP
+      port: 8080
+  egress:
+  # To KYC Verification Service
+  - to:
+    - podSelector:
+        matchLabels:
+          app: kyc-verification
+    ports:
+    - protocol: TCP
+      port: 8080
+  # To Notification Service
+  - to:
+    - podSelector:
+        matchLabels:
+          app: notification-service
+    ports:
+    - protocol: TCP
+      port: 8080
+  # To Vault
+  - to:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: finserv-vault-prod
+      podSelector:
+        matchLabels:
+          app: vault
+    ports:
+    - protocol: TCP
+      port: 8200

@@ -1,0 +1,20 @@
+# Platform Admin ClusterRoleBinding
+# CRITICAL: Only 2-3 individuals. MFA required. Break-glass procedures apply.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: platform-admin-clusterrolebinding
+  labels:
+    finserv.io/persona: platform-admin
+    finserv.io/criticality: highest
+subjects:
+- kind: User
+  name: platform-lead@finserv-digital.com
+  apiGroup: rbac.authorization.k8s.io
+- kind: User
+  name: platform-admin-2@finserv-digital.com
+  apiGroup: rbac.authorization.k8s.io
+roleRef:
+  kind: ClusterRole
+  name: platform-admin-clusterrole
+  apiGroup: rbac.authorization.k8s.io

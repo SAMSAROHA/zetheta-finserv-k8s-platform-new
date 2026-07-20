@@ -1,0 +1,22 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: falco-alert-routing
+  namespace: finserv-security-prod
+data:
+  falcosidekick.yaml: |
+    debug: false
+    customfields:
+      environment: production
+      cluster: finserv-prod
+    alertmanager:
+      hostport: http://alertmanager.finserv-monitoring-prod.svc.cluster.local:9093
+      minimumpriority: high
+    slack:
+      webhookurl: "${SLACK_SECURITY_WEBHOOK}"
+      channel: "#security-alerts"
+      minimumpriority: critical
+    pagerduty:
+      routingKey: "${PAGERDUTY_INTEGRATION_KEY}"
+      minimumpriority: critical
+      severity: critical

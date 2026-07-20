@@ -1,0 +1,82 @@
+# Custom Falco Rules for FinServ Digital
+- rule: Unauthorized Secret Access Attempt
+  desc: Detect attempts to access Secrets from unauthorized namespaces
+  condition: >
+    spawned_process and
+    container and
+    (proc.name in (kubectl, curl, wget) and
+    (proc.cmdline contains "secret" or proc.cmdline contains "/api/v1/namespaces"))
+  output: >
+    Unauthorized secret access attempt detected
+    user=%user.name command=%proc.cmdline
+    container=%container.name namespace=%k8s.ns.name pod=%k8s.pod.name
+  priority: CRITICAL
+  tags: [pci-dss, secrets, unauthorized-access]
+
+- rule: Payment Data Exfiltration Attempt
+  desc: Detect outbound connections from payment processing pods to unexpected destinations
+  condition: >
+    outbound and
+    container and
+    k8s.ns.name contains "payments" and
+    (fd.ip != "10.0.0.0/8" and fd.ip != "172.16.0.0/12") and
+    (fd.sport in (80, 443, 8080, 8443))
+  output: >
+    Potential data exfiltration from payment pod
+    connection=%fd.name
+    container=%container.name namespace=%k8s.ns.name pod=%k8s.pod.name
+    remote_ip=%fd.ip remote_port=%fd.sport
+  priority: CRITICAL
+  tags: [pci-dss, exfiltration, payments]
+
+- rule: Interactive Shell in Production Container
+  desc: Detect shell execution in production containers
+  condition: >
+    spawned_process and
+    container and
+    k8s.ns.name contains "-prod" and
+    (proc.name in (bash, sh, zsh, ash, dash))
+  output: >
+    Shell spawned in production container
+    user=%user.name command=%proc.cmdline
+    container=%container.name namespace=%k8s.ns.name pod=%k8s.pod.name
+  priority: HIGH
+  tags: [pci-dss, shell, production, compromise]
+
+- rule: Cryptocurrency Mining Detection
+  desc: Detect known cryptocurrency mining process names
+  condition: >
+    spawned_process and
+    (proc.name in (xmrig, minerd, stratum, cgminer, bfgminer, nicehash))
+  output: >
+    Cryptocurrency mining process detected
+    user=%user.name command=%proc.cmdline
+    container=%container.name namespace=%k8s.ns.name pod=%k8s.pod.name
+  priority: CRITICAL
+  tags: [cryptojacking, malware, tesla-incident]
+
+- rule: etcd Access from Application Pod
+  desc: Detect attempts to access etcd from non-system namespaces
+  condition: >
+    outbound and
+    container and
+    (fd.sip.name = "etcd" or fd.sport = 2379 or fd.sport = 2380) and
+    not (k8s.ns.name contains "security" or k8s.ns.name contains "vault")
+  output: >
+    Unauthorized etcd access attempt
+    connection=%fd.name
+    container=%container.name namespace=%k8s.ns.name pod=%k8s.pod.name
+  priority: CRITICAL
+  tags: [etcd, secrets-theft, privilege-escalation]
+
+- rule: SSRF to IMDS
+  desc: Detect Server-Side Request Forgery attempts to cloud metadata service
+  condition: >
+    outbound and
+    fd.sip = 169.254.169.254
+  output: >
+    SSRF attempt to Instance Metadata Service
+    connection=%fd.name
+    container=%container.name namespace=%k8s.ns.name pod=%k8s.pod.name
+  priority: CRITICAL
+  tags: [ssrf, capital-one, cloud-security]

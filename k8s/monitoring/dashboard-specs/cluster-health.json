@@ -1,0 +1,39 @@
+{
+  "dashboard": {
+    "title": "Cluster Health Overview",
+    "tags": ["kubernetes", "infrastructure", "finserv"],
+    "timezone": "Asia/Kolkata",
+    "panels": [
+      {
+        "title": "Node CPU Utilization",
+        "type": "graph",
+        "targets": [
+          {
+            "expr": "100 - (avg by (instance) (irate(node_cpu_seconds_total{mode=\"idle\"}[5m])) * 100)",
+            "legendFormat": "{{instance}}"
+          }
+        ]
+      },
+      {
+        "title": "Node Memory Utilization",
+        "type": "graph",
+        "targets": [
+          {
+            "expr": "(node_memory_MemTotal_bytes - node_memory_MemAvailable_bytes) / node_memory_MemTotal_bytes * 100",
+            "legendFormat": "{{instance}}"
+          }
+        ]
+      },
+      {
+        "title": "Pod Count by Namespace",
+        "type": "stat",
+        "targets": [
+          {
+            "expr": "count by (namespace) (kube_pod_info)",
+            "legendFormat": "{{namespace}}"
+          }
+        ]
+      }
+    ]
+  }
+}

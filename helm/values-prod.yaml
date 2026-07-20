@@ -1,0 +1,29 @@
+environment: prod
+replicaCount: 3
+
+image:
+  tag: v1.2.3@sha256:abc123def456789
+  pullPolicy: IfNotPresent
+
+resources:
+  requests:
+    cpu: 500m
+    memory: 1Gi
+  limits:
+    cpu: 2
+    memory: 4Gi
+
+vault:
+  enabled: true
+  pathPrefix: "secret/data/prod"
+
+logLevel: warn
+
+hpa:
+  enabled: true
+  minReplicas: 3
+  maxReplicas: 100
+
+pss:
+  level: restricted
+  mode: enforce

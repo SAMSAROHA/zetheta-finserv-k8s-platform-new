@@ -1,0 +1,19 @@
+# Security Auditor ClusterRoleBinding
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: security-auditor-clusterrolebinding
+  labels:
+    finserv.io/persona: security-auditor
+    finserv.io/compliance: pci-dss-req10
+subjects:
+- kind: Group
+  name: security-auditors
+  apiGroup: rbac.authorization.k8s.io
+- kind: User
+  name: rahul.deshpande@finserv-digital.com
+  apiGroup: rbac.authorization.k8s.io
+roleRef:
+  kind: ClusterRole
+  name: security-auditor-clusterrole
+  apiGroup: rbac.authorization.k8s.io

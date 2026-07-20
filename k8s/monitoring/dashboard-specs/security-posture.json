@@ -1,0 +1,29 @@
+{
+  "dashboard": {
+    "title": "Security Posture Dashboard",
+    "tags": ["security", "compliance", "finserv"],
+    "timezone": "Asia/Kolkata",
+    "panels": [
+      {
+        "title": "RBAC Violations (24h)",
+        "type": "stat",
+        "targets": [
+          {
+            "expr": "sum(increase(audit_event_total{stage=\"ResponseComplete\",verb=\"create\",response_code=\"403\"}[24h]))",
+            "legendFormat": "Denied Requests"
+          }
+        ]
+      },
+      {
+        "title": "Falco Alerts by Severity",
+        "type": "piechart",
+        "targets": [
+          {
+            "expr": "sum by (priority) (falco_events)",
+            "legendFormat": "{{priority}}"
+          }
+        ]
+      }
+    ]
+  }
+}

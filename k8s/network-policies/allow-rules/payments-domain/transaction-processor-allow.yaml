@@ -1,0 +1,65 @@
+# Transaction Processor — Allowed Network Paths
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: transaction-processor-allow
+  namespace: finserv-payments-prod
+  labels:
+    app: transaction-processor
+    security.finserv.io/policy-type: allow-rule
+    finserv.io/compliance: pci-dss-req1
+spec:
+  podSelector:
+    matchLabels:
+      app: transaction-processor
+  policyTypes:
+  - Ingress
+  - Egress
+  ingress:
+  # Allow from Payment Gateway only
+  - from:
+    - podSelector:
+        matchLabels:
+          app: payment-gateway
+    ports:
+    - protocol: TCP
+      port: 8443
+  # Allow from Settlement Engine
+  - from:
+    - podSelector:
+        matchLabels:
+          app: settlement-engine
+    ports:
+    - protocol: TCP
+      port: 8443
+  egress:
+  # To Settlement Engine
+  - to:
+    - podSelector:
+        matchLabels:
+          app: settlement-engine
+    ports:
+    - protocol: TCP
+      port: 8443
+  # To database (via Vault dynamic credentials)
+  - to:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: finserv-platform-prod
+      podSelector:
+        matchLabels:
+          app: database-proxy
+    ports:
+    - protocol: TCP
+      port: 5432
+  # To Vault
+  - to:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: finserv-vault-prod
+      podSelector:
+        matchLabels:
+          app: vault
+    ports:
+    - protocol: TCP
+      port: 8200

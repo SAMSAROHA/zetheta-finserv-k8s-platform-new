@@ -1,0 +1,76 @@
+# API Gateway — Allowed Network Paths
+# Central entry point for all external traffic
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: api-gateway-allow
+  namespace: finserv-platform-prod
+  labels:
+    app: api-gateway
+    security.finserv.io/policy-type: allow-rule
+    finserv.io/compliance: pci-dss-req1
+spec:
+  podSelector:
+    matchLabels:
+      app: api-gateway
+  policyTypes:
+  - Ingress
+  - Egress
+  ingress:
+  # Allow from Istio ingress gateway
+  - from:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: finserv-ingress-prod
+      podSelector:
+        matchLabels:
+          app: istio-ingressgateway
+    ports:
+    - protocol: TCP
+      port: 8080
+    - protocol: TCP
+      port: 8443
+  egress:
+  # To all domain services (API Gateway routes traffic)
+  - to:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: finserv-payments-prod
+    ports:
+    - protocol: TCP
+      port: 8080
+    - protocol: TCP
+      port: 8443
+  - to:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: finserv-risk-prod
+    ports:
+    - protocol: TCP
+      port: 8443
+  - to:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: finserv-customer-prod
+    ports:
+    - protocol: TCP
+      port: 8080
+  # To Service Registry
+  - to:
+    - podSelector:
+        matchLabels:
+          app: service-registry
+    ports:
+    - protocol: TCP
+      port: 8761
+  # To Vault
+  - to:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: finserv-vault-prod
+      podSelector:
+        matchLabels:
+          app: vault
+    ports:
+    - protocol: TCP
+      port: 8200

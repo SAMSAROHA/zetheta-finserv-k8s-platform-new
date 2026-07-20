@@ -1,0 +1,30 @@
+# Monitoring Service Account Role — Metrics and status only
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: monitoring-role
+  namespace: finserv-payments-prod
+  labels:
+    finserv.io/persona: monitoring
+    finserv.io/compliance: pci-dss-req10
+rules:
+# Read metrics endpoints
+- apiGroups: [""]
+  resources: ["pods", "services", "nodes", "endpoints"]
+  verbs: ["get", "list", "watch"]
+# Read workload status
+- apiGroups: ["apps"]
+  resources: ["deployments", "replicasets", "statefulsets", "daemonsets"]
+  verbs: ["get", "list", "watch"]
+# Read resource utilization
+- apiGroups: [""]
+  resources: ["resourcequotas", "limitranges"]
+  verbs: ["get", "list"]
+# Read HPA status
+- apiGroups: ["autoscaling"]
+  resources: ["horizontalpodautoscalers"]
+  verbs: ["get", "list", "watch"]
+# EXPLICITLY DENIED:
+# - secrets — monitoring cannot access sensitive data
+# - configmaps — may contain sensitive configuration
+# - pods/log — may contain sensitive application data

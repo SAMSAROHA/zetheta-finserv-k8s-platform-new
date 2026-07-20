@@ -1,0 +1,29 @@
+environment: staging
+replicaCount: 2
+
+image:
+  tag: v1.2.3
+  pullPolicy: IfNotPresent
+
+resources:
+  requests:
+    cpu: 250m
+    memory: 512Mi
+  limits:
+    cpu: 1
+    memory: 2Gi
+
+vault:
+  enabled: true
+  pathPrefix: "secret/data/staging"
+
+logLevel: info
+
+hpa:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 10
+
+pss:
+  level: baseline
+  mode: enforce

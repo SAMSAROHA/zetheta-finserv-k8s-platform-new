@@ -1,0 +1,49 @@
+# Developer RoleBinding — Dev environment (includes pods/exec)
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: developer-rolebinding
+  namespace: finserv-payments-dev
+  labels:
+    finserv.io/persona: developer
+    finserv.io/environment: dev
+subjects:
+- kind: Group
+  name: developers
+  apiGroup: rbac.authorization.k8s.io
+- kind: Group
+  name: payments-team
+  apiGroup: rbac.authorization.k8s.io
+roleRef:
+  kind: Role
+  name: developer-role
+  apiGroup: rbac.authorization.k8s.io
+---
+# Additional RoleBinding for pods/exec in dev only
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: developer-exec-rolebinding
+  namespace: finserv-payments-dev
+  labels:
+    finserv.io/persona: developer
+    finserv.io/environment: dev
+    finserv.io/note: "pods/exec allowed in dev only for debugging"
+subjects:
+- kind: Group
+  name: developers
+  apiGroup: rbac.authorization.k8s.io
+roleRef:
+  kind: Role
+  name: developer-exec-role
+  apiGroup: rbac.authorization.k8s.io
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: developer-exec-role
+  namespace: finserv-payments-dev
+rules:
+- apiGroups: [""]
+  resources: ["pods/exec"]
+  verbs: ["create"]

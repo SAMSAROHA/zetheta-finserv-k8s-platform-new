@@ -1,0 +1,119 @@
+# Development Environment Namespaces
+# PSS: Baseline (warn mode) — allows debugging tools while warning about violations
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: finserv-payments-dev
+  labels:
+    environment: dev
+    domain: payments
+    team: payments-team
+    pod-security.kubernetes.io/warn: baseline
+    pod-security.kubernetes.io/warn-version: latest
+    finserv.io/compliance-scope: pci-dss
+    finserv.io/data-classification: restricted
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: finserv-risk-dev
+  labels:
+    environment: dev
+    domain: risk
+    team: risk-team
+    pod-security.kubernetes.io/warn: baseline
+    pod-security.kubernetes.io/warn-version: latest
+    finserv.io/compliance-scope: pci-dss
+    finserv.io/data-classification: restricted
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: finserv-customer-dev
+  labels:
+    environment: dev
+    domain: customer
+    team: customer-team
+    pod-security.kubernetes.io/warn: baseline
+    pod-security.kubernetes.io/warn-version: latest
+    finserv.io/compliance-scope: pci-dss
+    finserv.io/data-classification: confidential
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: finserv-platform-dev
+  labels:
+    environment: dev
+    domain: platform
+    team: platform-team
+    pod-security.kubernetes.io/warn: baseline
+    pod-security.kubernetes.io/warn-version: latest
+    finserv.io/compliance-scope: pci-dss
+    finserv.io/data-classification: internal
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: finserv-ingress-dev
+  labels:
+    environment: dev
+    domain: system
+    team: platform-team
+    pod-security.kubernetes.io/enforce: baseline
+    pod-security.kubernetes.io/enforce-version: latest
+    finserv.io/compliance-scope: pci-dss
+    finserv.io/data-classification: restricted
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: finserv-monitoring-dev
+  labels:
+    environment: dev
+    domain: system
+    team: platform-team
+    pod-security.kubernetes.io/enforce: baseline
+    pod-security.kubernetes.io/enforce-version: latest
+    finserv.io/compliance-scope: pci-dss
+    finserv.io/data-classification: internal
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: finserv-security-dev
+  labels:
+    environment: dev
+    domain: system
+    team: security-team
+    pod-security.kubernetes.io/enforce: baseline
+    pod-security.kubernetes.io/enforce-version: latest
+    finserv.io/compliance-scope: pci-dss
+    finserv.io/data-classification: restricted
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: finserv-vault-dev
+  labels:
+    environment: dev
+    domain: system
+    team: security-team
+    pod-security.kubernetes.io/enforce: baseline
+    pod-security.kubernetes.io/enforce-version: latest
+    finserv.io/compliance-scope: pci-dss
+    finserv.io/data-classification: restricted
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: finserv-istio-dev
+  labels:
+    environment: dev
+    domain: system
+    team: platform-team
+    pod-security.kubernetes.io/enforce: baseline
+    pod-security.kubernetes.io/enforce-version: latest
+    finserv.io/compliance-scope: pci-dss
+    finserv.io/data-classification: restricted
+    istio-injection: enabled

@@ -1,0 +1,48 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: fraud-detection
+  namespace: finserv-risk-prod
+  labels:
+    app: fraud-detection
+    version: v2.1.0
+    finserv.io/domain: risk
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: fraud-detection
+  template:
+    metadata:
+      labels:
+        app: fraud-detection
+        version: v2.1.0
+      annotations:
+        vault.hashicorp.com/agent-inject: "true"
+        vault.hashicorp.com/role: "risk"
+        sidecar.istio.io/inject: "true"
+    spec:
+      serviceAccountName: risk-sa
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: fraud-detection
+        image: finserv-registry/fraud-detection:v2.1.0@sha256:def456abc789012
+        ports:
+        - containerPort: 8443
+        resources:
+          requests:
+            cpu: 1
+            memory: 2Gi
+          limits:
+            cpu: 4
+            memory: 8Gi
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+            - ALL

@@ -1,0 +1,18 @@
+# Platform Administrator ClusterRole — Full cluster access
+# Held by 2-3 individuals only. Requires MFA and break-glass procedures.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: platform-admin-clusterrole
+  labels:
+    finserv.io/persona: platform-admin
+    finserv.io/compliance: pci-dss-req7
+    finserv.io/criticality: highest
+rules:
+# Full access to all resources cluster-wide
+- apiGroups: ["*"]
+  resources: ["*"]
+  verbs: ["*"]
+# Non-resource URLs (e.g., /healthz, /metrics)
+- nonResourceURLs: ["*"]
+  verbs: ["*"]

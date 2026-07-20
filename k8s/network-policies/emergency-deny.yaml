@@ -1,0 +1,16 @@
+# Emergency Network Isolation Policy
+# Apply to immediately isolate a compromised namespace
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: emergency-isolate
+  namespace: finserv-payments-prod
+  labels:
+    security.finserv.io/policy-type: emergency
+    finserv.io/compliance: pci-dss-req1
+spec:
+  podSelector: {}
+  policyTypes:
+  - Ingress
+  - Egress
+  # No ingress or egress rules = complete isolation

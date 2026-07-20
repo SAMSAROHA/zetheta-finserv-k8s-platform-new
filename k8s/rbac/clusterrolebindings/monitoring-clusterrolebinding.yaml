@@ -1,0 +1,19 @@
+# Monitoring ClusterRoleBinding
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: monitoring-clusterrolebinding
+  labels:
+    finserv.io/persona: monitoring
+    finserv.io/compliance: pci-dss-req10
+subjects:
+- kind: ServiceAccount
+  name: prometheus
+  namespace: finserv-monitoring-prod
+- kind: ServiceAccount
+  name: grafana
+  namespace: finserv-monitoring-prod
+roleRef:
+  kind: ClusterRole
+  name: monitoring-clusterrole
+  apiGroup: rbac.authorization.k8s.io

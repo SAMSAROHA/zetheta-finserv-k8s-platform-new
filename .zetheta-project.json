@@ -1,0 +1,23 @@
+{
+  "project_id": "493557D",
+  "project_name": "Security-Hardened Kubernetes Platform for Financial Microservices",
+  "category": "Cloud & DevOps Tech | Kubernetes Platform Engineering",
+  "timeline_days": 15,
+  "target_audience": "Undergraduate / MBA / Engineering Students",
+  "company": "FinServ Digital",
+  "submission_date": "2026-07-20",
+  "author": "Platform Engineering Team",
+  "repository_structure_version": "1.0",
+  "assessment_ready": true,
+  "deliverables": {
+    "architecture_documents": 4,
+    "security_documents": 6,
+    "compliance_documents": 3,
+    "operations_documents": 3,
+    "kubernetes_manifests": 45,
+    "helm_charts": 1,
+    "dockerfiles": 1,
+    "scripts": 2,
+    "ci_cd_templates": 1
+  }
+}

@@ -1,0 +1,164 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: payment-gateway
+  namespace: finserv-payments-prod
+  labels:
+    app: payment-gateway
+    version: v1.2.3
+    finserv.io/domain: payments
+    finserv.io/compliance: pci-dss
+spec:
+  replicas: 3
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: payment-gateway
+  template:
+    metadata:
+      labels:
+        app: payment-gateway
+        version: v1.2.3
+      annotations:
+        vault.hashicorp.com/agent-inject: "true"
+        vault.hashicorp.com/role: "payments"
+        vault.hashicorp.com/agent-pre-populate: "true"
+        vault.hashicorp.com/agent-inject-secret-db-creds: "database/creds/payment-gateway-role"
+        vault.hashicorp.com/agent-inject-template-db-creds: |
+          {{ with secret "database/creds/payment-gateway-role" }}
+          DB_USER={{ .Data.username }}
+          DB_PASS={{ .Data.password }}
+          {{ end }}
+        vault.hashicorp.com/agent-inject-secret-api-keys: "secret/data/prod/payments/payment-gateway"
+        vault.hashicorp.com/agent-inject-template-api-keys: |
+          {{ with secret "secret/data/prod/payments/payment-gateway" }}
+          PAYMENT_API_KEY={{ .Data.data.api_key }}
+          WEBHOOK_SECRET={{ .Data.data.webhook_secret }}
+          {{ end }}
+        sidecar.istio.io/inject: "true"
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8080"
+        prometheus.io/path: "/metrics"
+    spec:
+      serviceAccountName: payments-sa
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        fsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: payment-gateway
+        image: finserv-registry/payment-gateway:v1.2.3@sha256:abc123def456789
+        imagePullPolicy: IfNotPresent
+        ports:
+        - name: http
+          containerPort: 8080
+          protocol: TCP
+        - name: grpc
+          containerPort: 8443
+          protocol: TCP
+        env:
+        - name: ENVIRONMENT
+          value: "production"
+        - name: LOG_LEVEL
+          value: "warn"
+        - name: VAULT_ADDR
+          value: "http://vault.finserv-vault-prod.svc.cluster.local:8200"
+        volumeMounts:
+        - name: vault-secrets
+          mountPath: /vault/secrets
+          readOnly: true
+        - name: tmp
+          mountPath: /tmp
+        resources:
+          requests:
+            cpu: 500m
+            memory: 1Gi
+          limits:
+            cpu: 2
+            memory: 4Gi
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+            - ALL
+        livenessProbe:
+          httpGet:
+            path: /healthz
+            port: 8080
+          initialDelaySeconds: 10
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /ready
+            port: 8080
+          initialDelaySeconds: 5
+          periodSeconds: 5
+          timeoutSeconds: 3
+          failureThreshold: 3
+      volumes:
+      - name: vault-secrets
+        emptyDir:
+          medium: Memory
+      - name: tmp
+        emptyDir: {}
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+          - weight: 100
+            podAffinityTerm:
+              labelSelector:
+                matchExpressions:
+                - key: app
+                  operator: In
+                  values:
+                  - payment-gateway
+              topologyKey: topology.kubernetes.io/zone
+      topologySpreadConstraints:
+      - maxSkew: 1
+        topologyKey: topology.kubernetes.io/zone
+        whenUnsatisfiable: DoNotSchedule
+        labelSelector:
+          matchLabels:
+            app: payment-gateway
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: payment-gateway
+  namespace: finserv-payments-prod
+  labels:
+    app: payment-gateway
+spec:
+  type: ClusterIP
+  selector:
+    app: payment-gateway
+  ports:
+  - name: http
+    port: 8080
+    targetPort: 8080
+    protocol: TCP
+  - name: grpc
+    port: 8443
+    targetPort: 8443
+    protocol: TCP
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: payment-gateway-pdb
+  namespace: finserv-payments-prod
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app: payment-gateway

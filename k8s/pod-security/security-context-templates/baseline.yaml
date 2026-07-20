@@ -1,0 +1,20 @@
+# Pod Security Context Template — Baseline Tier (Staging)
+apiVersion: v1
+kind: Pod
+metadata:
+  name: security-context-template-baseline
+  annotations:
+    finserv.io/template-purpose: "Reference template for Baseline PSS compliance"
+    finserv.io/compliance: "pci-dss-req2"
+spec:
+  securityContext:
+    runAsNonRoot: true
+    seccompProfile:
+      type: RuntimeDefault
+  containers:
+  - name: app
+    securityContext:
+      allowPrivilegeEscalation: false
+      capabilities:
+        drop:
+        - ALL

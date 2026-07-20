@@ -1,0 +1,27 @@
+environment: dev
+replicaCount: 1
+
+image:
+  tag: latest
+  pullPolicy: Always
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
+
+vault:
+  enabled: true
+  pathPrefix: "secret/data/dev"
+
+logLevel: debug
+
+hpa:
+  enabled: false
+
+pss:
+  level: baseline
+  mode: warn

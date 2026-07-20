@@ -1,0 +1,39 @@
+# Security Auditor Role — Read-only across all namespaces
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: security-auditor-role
+  namespace: finserv-payments-prod
+  labels:
+    finserv.io/persona: security-auditor
+    finserv.io/compliance: pci-dss-req10
+rules:
+# Read access to all resources for audit purposes
+- apiGroups: [""]
+  resources: ["pods", "services", "configmaps", "secrets", "persistentvolumeclaims", "events", "serviceaccounts"]
+  verbs: ["get", "list", "watch"]
+- apiGroups: ["apps"]
+  resources: ["deployments", "replicasets", "statefulsets", "daemonsets"]
+  verbs: ["get", "list", "watch"]
+- apiGroups: ["networking.k8s.io"]
+  resources: ["networkpolicies", "ingresses"]
+  verbs: ["get", "list", "watch"]
+- apiGroups: ["rbac.authorization.k8s.io"]
+  resources: ["roles", "rolebindings"]
+  verbs: ["get", "list", "watch"]
+- apiGroups: ["autoscaling"]
+  resources: ["horizontalpodautoscalers"]
+  verbs: ["get", "list", "watch"]
+- apiGroups: ["policy"]
+  resources: ["poddisruptionbudgets"]
+  verbs: ["get", "list", "watch"]
+- apiGroups: [""]
+  resources: ["resourcequotas", "limitranges"]
+  verbs: ["get", "list", "watch"]
+# Read pod logs for security investigation
+- apiGroups: [""]
+  resources: ["pods/log"]
+  verbs: ["get", "list"]
+# EXPLICITLY DENIED:
+# - Any mutation verb (create, update, patch, delete)
+# - pods/exec — auditors cannot execute into Pods

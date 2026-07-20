@@ -1,0 +1,64 @@
+# Fraud Detection Engine — Allowed Network Paths
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: fraud-detection-allow
+  namespace: finserv-risk-prod
+  labels:
+    app: fraud-detection
+    security.finserv.io/policy-type: allow-rule
+    finserv.io/compliance: pci-dss-req1
+spec:
+  podSelector:
+    matchLabels:
+      app: fraud-detection
+  policyTypes:
+  - Ingress
+  - Egress
+  ingress:
+  # Allow from Payment Gateway (cross-domain via explicit allow)
+  - from:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: finserv-payments-prod
+      podSelector:
+        matchLabels:
+          app: payment-gateway
+    ports:
+    - protocol: TCP
+      port: 8443
+  # Allow from AML Screening Service
+  - from:
+    - podSelector:
+        matchLabels:
+          app: aml-screening
+    ports:
+    - protocol: TCP
+      port: 8443
+  egress:
+  # To Risk Scoring Engine
+  - to:
+    - podSelector:
+        matchLabels:
+          app: risk-scoring
+    ports:
+    - protocol: TCP
+      port: 8443
+  # To external ML model API (approved IP range only)
+  - to:
+    - ipBlock:
+        cidr: 10.100.0.0/24  # Approved ML service subnet
+    ports:
+    - protocol: TCP
+      port: 443
+  # To Vault
+  - to:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: finserv-vault-prod
+      podSelector:
+        matchLabels:
+          app: vault
+    ports:
+    - protocol: TCP
+      port: 8200

@@ -1,0 +1,48 @@
+# Developer Role — Read access + limited exec in dev/staging only
+# Production: read-only, no exec
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: developer-role
+  namespace: finserv-payments-prod  # Template: replace namespace per environment
+  labels:
+    finserv.io/persona: developer
+    finserv.io/compliance: pci-dss-req7
+rules:
+# Read access to core resources
+- apiGroups: [""]
+  resources: ["pods", "services", "configmaps", "events", "persistentvolumeclaims"]
+  verbs: ["get", "list", "watch"]
+# Read access to workloads
+- apiGroups: ["apps"]
+  resources: ["deployments", "replicasets", "statefulsets", "daemonsets"]
+  verbs: ["get", "list", "watch"]
+# Read access to autoscaling
+- apiGroups: ["autoscaling"]
+  resources: ["horizontalpodautoscalers"]
+  verbs: ["get", "list", "watch"]
+# Read access to networking
+- apiGroups: ["networking.k8s.io"]
+  resources: ["networkpolicies", "ingresses"]
+  verbs: ["get", "list", "watch"]
+# Read pod logs (critical for debugging)
+- apiGroups: [""]
+  resources: ["pods/log"]
+  verbs: ["get", "list"]
+# Read service accounts (for Vault integration understanding)
+- apiGroups: [""]
+  resources: ["serviceaccounts"]
+  verbs: ["get", "list"]
+# Read resource quotas and limits
+- apiGroups: [""]
+  resources: ["resourcequotas", "limitranges"]
+  verbs: ["get", "list"]
+# Read pod disruption budgets
+- apiGroups: ["policy"]
+  resources: ["poddisruptionbudgets"]
+  verbs: ["get", "list"]
+# EXPLICITLY DENIED (no rules = denied by default):
+# - secrets (any verb)
+# - pods/exec (production only — allowed in dev/staging via separate binding)
+# - roles, rolebindings
+# - cluster-scoped resources

@@ -1,0 +1,35 @@
+# CI/CD Service Account Role — Deploy to specific namespace only
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: cicd-deploy-role
+  namespace: finserv-payments-prod
+  labels:
+    finserv.io/persona: cicd
+    finserv.io/compliance: pci-dss-req7
+rules:
+# Deploy and manage workloads
+- apiGroups: ["apps"]
+  resources: ["deployments", "replicasets"]
+  verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+# Manage services and configmaps
+- apiGroups: [""]
+  resources: ["services", "configmaps"]
+  verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+# Read pods for status checks
+- apiGroups: [""]
+  resources: ["pods"]
+  verbs: ["get", "list", "watch"]
+# Manage HPA
+- apiGroups: ["autoscaling"]
+  resources: ["horizontalpodautoscalers"]
+  verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+# Read service accounts (for Vault annotation verification)
+- apiGroups: [""]
+  resources: ["serviceaccounts"]
+  verbs: ["get", "list"]
+# EXPLICITLY DENIED:
+# - secrets (any verb) — secrets injected by Vault, CI/CD never reads them
+# - pods/exec — CI/CD cannot execute into Pods
+# - roles, rolebindings — CI/CD cannot modify RBAC
+# - networkpolicies — CI/CD cannot modify network security

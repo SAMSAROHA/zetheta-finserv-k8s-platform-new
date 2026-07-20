@@ -1,0 +1,55 @@
+# Allow DNS Resolution — All Namespaces
+# Required for all Pods to resolve service names
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-dns
+  namespace: finserv-payments-prod
+  labels:
+    app.kubernetes.io/managed-by: platform-team
+    security.finserv.io/policy-type: system-required
+    finserv.io/compliance: pci-dss-req1
+spec:
+  podSelector: {}
+  policyTypes:
+  - Egress
+  egress:
+  - to:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: kube-system
+      podSelector:
+        matchLabels:
+          k8s-app: kube-dns
+    ports:
+    - protocol: UDP
+      port: 53
+    - protocol: TCP
+      port: 53
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-dns
+  namespace: finserv-risk-prod
+  labels:
+    app.kubernetes.io/managed-by: platform-team
+    security.finserv.io/policy-type: system-required
+    finserv.io/compliance: pci-dss-req1
+spec:
+  podSelector: {}
+  policyTypes:
+  - Egress
+  egress:
+  - to:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: kube-system
+      podSelector:
+        matchLabels:
+          k8s-app: kube-dns
+    ports:
+    - protocol: UDP
+      port: 53
+    - protocol: TCP
+      port: 53

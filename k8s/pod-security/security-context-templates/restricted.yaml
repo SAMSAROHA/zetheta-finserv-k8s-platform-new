@@ -1,0 +1,26 @@
+# Pod Security Context Template — Restricted Tier (Production)
+apiVersion: v1
+kind: Pod
+metadata:
+  name: security-context-template-restricted
+  annotations:
+    finserv.io/template-purpose: "Reference template for Restricted PSS compliance"
+    finserv.io/compliance: "pci-dss-req2"
+spec:
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 65532
+    runAsGroup: 65532
+    fsGroup: 65532
+    seccompProfile:
+      type: RuntimeDefault
+  containers:
+  - name: app
+    securityContext:
+      allowPrivilegeEscalation: false
+      readOnlyRootFilesystem: true
+      capabilities:
+        drop:
+        - ALL
+      seccompProfile:
+        type: RuntimeDefault

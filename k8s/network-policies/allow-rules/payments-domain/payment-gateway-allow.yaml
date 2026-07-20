@@ -1,0 +1,95 @@
+# Payment Gateway — Allowed Network Paths
+# Business justification: Payment Gateway receives external traffic via ingress
+# and communicates with Transaction Processor, Fraud Detection, and Notification Service
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: payment-gateway-allow
+  namespace: finserv-payments-prod
+  labels:
+    app: payment-gateway
+    security.finserv.io/policy-type: allow-rule
+    finserv.io/compliance: pci-dss-req1
+    finserv.io/data-flow: external-to-internal
+spec:
+  podSelector:
+    matchLabels:
+      app: payment-gateway
+  policyTypes:
+  - Ingress
+  - Egress
+  ingress:
+  # Allow from Istio ingress gateway (external user traffic)
+  - from:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: finserv-ingress-prod
+      podSelector:
+        matchLabels:
+          app: istio-ingressgateway
+    ports:
+    - protocol: TCP
+      port: 8080
+  # Allow from API Gateway (platform domain internal routing)
+  - from:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: finserv-platform-prod
+      podSelector:
+        matchLabels:
+          app: api-gateway
+    ports:
+    - protocol: TCP
+      port: 8080
+  egress:
+  # To Transaction Processor (port 8443 — mTLS via Istio)
+  - to:
+    - podSelector:
+        matchLabels:
+          app: transaction-processor
+    ports:
+    - protocol: TCP
+      port: 8443
+  # To Fraud Detection Engine (cross-domain via API Gateway pattern)
+  - to:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: finserv-risk-prod
+      podSelector:
+        matchLabels:
+          app: fraud-detection
+    ports:
+    - protocol: TCP
+      port: 8443
+  # To Notification Service (cross-domain)
+  - to:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: finserv-customer-prod
+      podSelector:
+        matchLabels:
+          app: notification-service
+    ports:
+    - protocol: TCP
+      port: 8080
+  # To Vault for secret injection
+  - to:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: finserv-vault-prod
+      podSelector:
+        matchLabels:
+          app: vault
+    ports:
+    - protocol: TCP
+      port: 8200
+  # To Istio sidecar (required for service mesh)
+  - to:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: finserv-istio-prod
+    ports:
+    - protocol: TCP
+      port: 15012
+    - protocol: TCP
+      port: 15014
